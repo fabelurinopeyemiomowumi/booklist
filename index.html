@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book List App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-content">
+        <h1>📚 Book List</h1>
+        <div class="stats-badge" id="stats-badge">
+          Total Books: <span id="total-books-count">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Add / Edit Book Form -->
+      <section class="card form-card">
+        <h2 id="form-heading">Add a New Book</h2>
+        <form id="book-form" autocomplete="off">
+          <input type="hidden" id="book-id">
+          
+          <div class="form-group">
+            <label for="book-title">Title</label>
+            <input type="text" id="book-title" placeholder="Enter book title" required>
+          </div>
+
+          <div class="form-group">
+            <label for="book-author">Author</label>
+            <input type="text" id="book-author" placeholder="Enter author name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="book-status">Status</label>
+            <select id="book-status" required>
+              <option value="Not Read">Not Read</option>
+              <option value="Read">Read</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">Add Book</button>
+            <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Book List & Search -->
+      <section class="card list-card">
+        <div class="list-header">
+          <h2>Your Books</h2>
+          <div class="search-wrapper">
+            <input 
+              type="text" 
+              id="search-input" 
+              placeholder="Search by title or author..." 
+              aria-label="Search books"
+            >
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">📖</div>
+          <p class="empty-message">No books found.</p>
+          <p class="empty-subtext">Add a book above to get started!</p>
+        </div>
+
+        <ul id="book-list" class="book-list" aria-live="polite"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
