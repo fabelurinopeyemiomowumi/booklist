@@ -131,6 +131,42 @@ select:focus {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
+/* Star Rating Input in Form */
+.star-rating-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.star-btn {
+  background: none;
+  border: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: #d1d5db;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.15s ease, transform 0.1s ease;
+  user-select: none;
+}
+
+.star-btn:hover {
+  transform: scale(1.15);
+}
+
+.star-btn.active {
+  color: #f59e0b; /* Amber gold */
+}
+
+.rating-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-left: 8px;
+}
+
 .form-actions {
   display: flex;
   gap: 10px;
@@ -273,6 +309,37 @@ select:focus {
   color: var(--text-muted);
   word-break: break-word;
   margin-bottom: 8px;
+}
+
+.book-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.book-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  user-select: none;
+}
+
+.book-star {
+  font-size: 1rem;
+  line-height: 1;
+  color: #d1d5db;
+}
+
+.book-star.filled {
+  color: #f59e0b;
+}
+
+.book-rating-num {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-left: 4px;
 }
 
 .status-badge {

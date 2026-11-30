@@ -7,6 +7,9 @@ const bookIdInput = document.getElementById('book-id');
 const bookTitleInput = document.getElementById('book-title');
 const bookAuthorInput = document.getElementById('book-author');
 const bookStatusSelect = document.getElementById('book-status');
+const bookRatingInput = document.getElementById('book-rating');
+const starBtns = document.querySelectorAll('.star-btn');
+const ratingText = document.getElementById('rating-text');
 const formHeading = document.getElementById('form-heading');
 const submitBtn = document.getElementById('submit-btn');
 const cancelEditBtn = document.getElementById('cancel-edit-btn');
@@ -52,6 +55,46 @@ function escapeHTML(str) {
   return p.innerHTML;
 }
 
+// Star Rating Form Controls (1 to 5)
+function setFormRating(rating) {
+  const value = Math.max(1, Math.min(5, parseInt(rating, 10) || 5));
+  bookRatingInput.value = value;
+  ratingText.textContent = `${value} / 5`;
+
+  starBtns.forEach(btn => {
+    const starValue = parseInt(btn.getAttribute('data-value'), 10);
+    if (starValue <= value) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+}
+
+// Attach click listeners to star rating buttons in form
+starBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const value = btn.getAttribute('data-value');
+    setFormRating(value);
+  });
+});
+
+// Generate HTML for star rating display on book cards
+function renderStarRatingHTML(rating) {
+  const validRating = Math.max(1, Math.min(5, parseInt(rating, 10) || 5));
+  let starsHtml = '';
+  for (let i = 1; i <= 5; i++) {
+    const isFilled = i <= validRating;
+    starsHtml += `<span class="book-star ${isFilled ? 'filled' : ''}">★</span>`;
+  }
+  return `
+    <div class="book-rating" title="${validRating} out of 5 stars">
+      ${starsHtml}
+      <span class="book-rating-num">${validRating}/5</span>
+    </div>
+  `;
+}
+
 // Render the book list based on search term
 function renderBooks() {
   const searchTerm = searchInput.value.trim().toLowerCase();
@@ -95,18 +138,22 @@ function renderBooks() {
 
     const isRead = book.status === 'Read';
     const statusClass = isRead ? 'status-read' : 'status-unread';
+    const bookRating = book.rating || 5;
 
     li.innerHTML = `
       <div class="book-info">
         <h3 class="book-title">${escapeHTML(book.title)}</h3>
         <p class="book-author">by ${escapeHTML(book.author)}</p>
-        <span 
-          class="status-badge ${statusClass}" 
-          title="Click to toggle Read / Not Read"
-          onclick="toggleBookStatus('${book.id}')"
-        >
-          ${isRead ? '✓ Read' : '○ Not Read'}
-        </span>
+        <div class="book-meta">
+          <span 
+            class="status-badge ${statusClass}" 
+            title="Click to toggle Read / Not Read"
+            onclick="toggleBookStatus('${book.id}')"
+          >
+            ${isRead ? '✓ Read' : '○ Not Read'}
+          </span>
+          ${renderStarRatingHTML(bookRating)}
+        </div>
       </div>
       <div class="book-actions">
         <button type="button" class="btn btn-edit" onclick="startEditBook('${book.id}')">Edit</button>
@@ -125,6 +172,7 @@ bookForm.addEventListener('submit', (e) => {
   const title = bookTitleInput.value.trim();
   const author = bookAuthorInput.value.trim();
   const status = bookStatusSelect.value;
+  const rating = parseInt(bookRatingInput.value, 10) || 5;
   const editId = bookIdInput.value;
 
   if (!title || !author) {
@@ -140,7 +188,8 @@ bookForm.addEventListener('submit', (e) => {
         ...books[bookIndex],
         title,
         author,
-        status
+        status,
+        rating
       };
       saveBooksToStorage();
     }
@@ -151,12 +200,12 @@ bookForm.addEventListener('submit', (e) => {
       id: Date.now().toString(),
       title,
       author,
-      status
+      status,
+      rating
     };
     books.unshift(newBook); // Add newest to the top
     saveBooksToStorage();
-    bookForm.reset();
-    bookStatusSelect.value = 'Not Read';
+    resetForm();
   }
 
   renderBooks();
@@ -171,6 +220,7 @@ function startEditBook(id) {
   bookTitleInput.value = book.title;
   bookAuthorInput.value = book.author;
   bookStatusSelect.value = book.status;
+  setFormRating(book.rating || 5);
 
   formHeading.textContent = 'Edit Book';
   submitBtn.textContent = 'Save Changes';
@@ -186,6 +236,7 @@ function resetForm() {
   bookForm.reset();
   bookIdInput.value = '';
   bookStatusSelect.value = 'Not Read';
+  setFormRating(5);
   formHeading.textContent = 'Add a New Book';
   submitBtn.textContent = 'Add Book';
   cancelEditBtn.classList.add('hidden');
@@ -235,5 +286,6 @@ searchInput.addEventListener('input', () => {
   renderBooks();
 });
 
-// Initial render
+// Initialize form rating and render books
+setFormRating(5);
 renderBooks();
